@@ -119,10 +119,11 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { getItemDetail, getMyItems, createExchange, appendAuth } from '../api/index.js'
 import { userStore } from '../store/user.js'
+import { footprintStore } from '../store/footprint.js'
 
 const route = useRoute()
 
@@ -158,6 +159,14 @@ async function loadItem() {
   loading.value = true
   try {
     item.value = await getItemDetail(route.params.id, userStore.user.id)
+    if (item.value) {
+      footprintStore.addFootprint({
+        id: item.value.id,
+        category: item.value.category,
+        tags: item.value.mysteryTags,
+        image: item.value.image
+      })
+    }
   } catch (e) {
     console.error(e)
   } finally {
